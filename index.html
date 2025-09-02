@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub User Finder</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        // Set theme on initial load
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark')
+        } else {
+            document.documentElement.classList.remove('dark')
+        }
+    </script>
+
+    <style>
+        /* Custom styles for a polished UI/UX */
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        /* Custom scrollbar for a modern look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #0d1117;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #21262d;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: #30363d;
+        }
+
+
+        /* Animation for content appearing */
+        .content-enter {
+            animation: fadeInScaleUp 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+        }
+
+        @keyframes fadeInScaleUp {
+            0% {
+                transform: translateY(20px) scale(0.98);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        /* Custom focus ring color */
+        .focus\:ring-blue-500:focus {
+            --tw-ring-color: #388bfd;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-[#0d1117] text-slate-800 dark:text-[#c9d1d9] min-h-screen p-4">
+    
+    <!-- Theme Toggle Button -->
+    <button id="theme-toggle" class="fixed top-4 right-4 p-2 rounded-full bg-slate-200 dark:bg-gray-800 text-slate-600 dark:text-gray-300 hover:bg-slate-300 dark:hover:bg-gray-700 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-100 dark:focus:ring-offset-gray-900 focus:ring-blue-500">
+        <svg id="theme-toggle-dark-icon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+        <svg id="theme-toggle-light-icon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+    </button>
+
+    <!-- Main Application Container -->
+    <main class="w-full max-w-4xl mx-auto pt-16">
+
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white mb-2">GitHub User Finder</h1>
+            <p class="text-lg text-slate-500 dark:text-gray-400">Enter a username to fetch their profile and repositories.</p>
+        </header>
+
+        <!-- Search Form -->
+        <form id="searchForm" class="mb-8 relative">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-gray-400"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+            </div>
+            <input type="text" id="searchInput" class="w-full bg-white dark:bg-[#010409] border border-slate-300 dark:border-gray-700 text-lg rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block p-4 pl-12 transition" placeholder="e.g., octocat" required autocomplete="off">
+            <button type="submit" class="absolute inset-y-0 right-0 flex items-center pr-4 text-blue-500 dark:text-blue-400 font-semibold hover:text-blue-700 dark:hover:text-white transition-colors">
+                 Search
+            </button>
+        </form>
+
+        <!-- Results Container -->
+        <div id="resultsContainer" class="space-y-8">
+            <!-- Profile card or status message will be inserted here -->
+        </div>
+
+    </main>
+
+    <script>
+        // --- DOM Element References ---
+        const searchForm = document.getElementById('searchForm');
+        const searchInput = document.getElementById('searchInput');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+        const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+        const GITHUB_API_URL = 'https://api.github.com/users/';
+        let currentUserRepos = [];
+
+        // --- Event Listeners ---
+        document.addEventListener('DOMContentLoaded', init);
+        searchForm.addEventListener('submit', handleSearch);
+        themeToggleBtn.addEventListener('click', toggleTheme);
+        
+        // --- Initialization ---
+        function init() {
+            updateThemeIcons();
+            resultsContainer.innerHTML = createInitialMessage();
+        }
+        
+        // --- Theme Management ---
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+            updateThemeIcons();
+        }
+
+        function updateThemeIcons() {
+            if (document.documentElement.classList.contains('dark')) {
+                themeToggleLightIcon.classList.remove('hidden');
+                themeToggleDarkIcon.classList.add('hidden');
+            } else {
+                themeToggleLightIcon.classList.add('hidden');
+                themeToggleDarkIcon.classList.remove('hidden');
+            }
+        }
+        
+        // --- Search and Data Fetching ---
+        async function handleSearch(e) {
+            e.preventDefault();
+            const username = searchInput.value.trim();
+            if (!username) return;
+
+            resultsContainer.innerHTML = createLoadingSpinner();
+
+            try {
+                const userResponse = await fetch(GITHUB_API_URL + username);
+                if (!userResponse.ok) {
+                    throw new Error(userResponse.status === 404 ? 'User not found' : 'API rate limit exceeded or network error.');
+                }
+                const userData = await userResponse.json();
+                
+                // Reset container and display profile
+                resultsContainer.innerHTML = '';
+                displayUserProfile(userData);
+
+                // Fetch and display repos
+                fetchAndDisplayRepos(username);
+
+            } catch (error) {
+                resultsContainer.innerHTML = createErrorMessage(error.message);
+            }
+        }
+        
+        async function fetchAndDisplayRepos(username) {
+            try {
+                const reposResponse = await fetch(`${GITHUB_API_URL}${username}/repos?per_page=100&sort=pushed`);
+                 if (!reposResponse.ok) {
+                    throw new Error('Could not fetch repositories.');
+                }
+                currentUserRepos = await reposResponse.json();
+                displayRepos(currentUserRepos);
+            } catch (error) {
+                const reposSection = document.getElementById('repos-section');
+                if (reposSection) {
+                    reposSection.innerHTML = `<p class="text-center text-red-500 dark:text-red-400">${error.message}</p>`;
+                }
+            }
+        }
+
+        // --- UI Rendering ---
+        function displayUserProfile(user) {
+            const joinedDate = new Date(user.created_at).toLocaleDateString('en-US', {
+                year: 'numeric', month: 'long', day: 'numeric'
+            });
+
+            const profileHTML = `
+                <section id="profile-section" class="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-gray-700 rounded-xl p-6 md:p-8 w-full content-enter">
+                    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+                        <a href="${user.html_url}" target="_blank" rel="noopener noreferrer" class="block flex-shrink-0">
+                            <img src="${user.avatar_url}" alt="${user.name || user.login}" class="w-28 h-28 rounded-full border-2 border-slate-300 dark:border-gray-600">
+                        </a>
+                        <div class="flex-1 text-center sm:text-left">
+                            <a href="${user.html_url}" target="_blank" rel="noopener noreferrer" class="hover:underline">
+                                <h2 class="text-3xl font-bold text-slate-900 dark:text-white">${user.name || 'No Name Provided'}</h2>
+                                <p class="text-xl text-blue-500 dark:text-blue-400">@${user.login}</p>
+                            </a>
+                             <p class="text-slate-500 dark:text-gray-400 mt-1">Joined ${joinedDate}</p>
+                        </div>
+                    </div>
+                    <p class="text-lg mt-6 text-center sm:text-left">${user.bio || 'This profile has no bio.'}</p>
+                    <div class="bg-slate-100 dark:bg-[#0d1117] rounded-lg p-4 my-6 flex justify-around text-center">
+                        <div><p class="text-slate-500 dark:text-gray-400 text-sm">Repos</p><p class="text-2xl font-bold">${user.public_repos}</p></div>
+                        <div><p class="text-slate-500 dark:text-gray-400 text-sm">Followers</p><p class="text-2xl font-bold">${user.followers}</p></div>
+                        <div><p class="text-slate-500 dark:text-gray-400 text-sm">Following</p><p class="text-2xl font-bold">${user.following}</p></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-lg">
+                        ${createIconLink('location', user.location)}
+                        ${createIconLink('website', user.blog, true)}
+                        ${createIconLink('twitter', user.twitter_username ? `https://twitter.com/${user.twitter_username}` : null, true)}
+                        ${createIconLink('company', user.company)}
+                    </div>
+                </section>
+                <section id="repos-section" class="content-enter" style="animation-delay: 0.2s;">
+                    ${createLoadingSpinner('Loading repositories...')}
+                </section>
+            `;
+            resultsContainer.innerHTML = profileHTML;
+        }
+
+        function displayRepos(repos) {
+            const reposSection = document.getElementById('repos-section');
+            if (!reposSection) return;
+
+            if (repos.length === 0) {
+                reposSection.innerHTML = `<h3 class="text-2xl font-bold mb-4 text-center">No Public Repositories Found</h3>`;
+                return;
+            }
+
+            const repoCards = repos.map(repo => `
+                <a href="${repo.html_url}" target="_blank" rel="noopener noreferrer" class="block bg-white dark:bg-[#161b22] p-4 rounded-lg border border-slate-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors">
+                    <h4 class="font-bold text-lg text-blue-600 dark:text-blue-400 truncate">${repo.name}</h4>
+                    <p class="text-slate-600 dark:text-gray-400 text-sm my-2 h-10 overflow-hidden">${repo.description || 'No description provided.'}</p>
+                    <div class="flex items-center gap-4 text-sm text-slate-500 dark:text-gray-400 mt-2">
+                        ${repo.language ? `<span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-yellow-400"></span>${repo.language}</span>` : ''}
+                        <span class="flex items-center gap-1">${getIcon('star')}${repo.stargazers_count}</span>
+                        <span class="flex items-center gap-1">${getIcon('fork')}${repo.forks_count}</span>
+                    </div>
+                </a>
+            `).join('');
+
+            reposSection.innerHTML = `
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-4">
+                    <h3 class="text-2xl font-bold">Public Repositories</h3>
+                    <div id="sort-buttons" class="flex items-center gap-2 mt-4 sm:mt-0">
+                        <span class="text-sm text-slate-500 dark:text-gray-400">Sort by:</span>
+                        <button data-sort="stars" class="sort-btn px-3 py-1 text-sm font-semibold rounded-full bg-slate-200 dark:bg-gray-700 hover:bg-slate-300 dark:hover:bg-gray-600">Stars</button>
+                        <button data-sort="forks" class="sort-btn px-3 py-1 text-sm font-semibold rounded-full bg-slate-200 dark:bg-gray-700 hover:bg-slate-300 dark:hover:bg-gray-600">Forks</button>
+                        <button data-sort="updated" class="sort-btn px-3 py-1 text-sm font-semibold rounded-full bg-slate-200 dark:bg-gray-700 hover:bg-slate-300 dark:hover:bg-gray-600">Updated</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${repoCards}
+                </div>
+            `;
+            
+            // Add event listeners to new sort buttons
+            document.querySelectorAll('.sort-btn').forEach(button => {
+                button.addEventListener('click', (e) => handleSort(e.currentTarget.dataset.sort));
+            });
+        }
+        
+        // --- Sorting ---
+        function handleSort(criteria) {
+            let sortedRepos = [...currentUserRepos];
+            if (criteria === 'stars') {
+                sortedRepos.sort((a, b) => b.stargazers_count - a.stargazers_count);
+            } else if (criteria === 'forks') {
+                sortedRepos.sort((a, b) => b.forks_count - a.forks_count);
+            } else if (criteria === 'updated') {
+                sortedRepos.sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at));
+            }
+            displayRepos(sortedRepos);
+        }
+
+        // --- HTML Component Creators ---
+        function createIconLink(type, value, isLink = false) {
+            if (!value) {
+                return `<div class="flex items-center gap-3 text-slate-500 dark:text-gray-500 opacity-60">
+                            ${getIcon(type)}
+                            <span>Not Available</span>
+                        </div>`;
+            }
+            const content = isLink 
+                ? `<a href="${value.startsWith('http') ? value : `//${value}`}" target="_blank" rel="noopener noreferrer" class="hover:underline hover:text-blue-500 dark:hover:text-blue-400 break-all">${value}</a>`
+                : `<span class="break-all">${value}</span>`;
+            return `<div class="flex items-center gap-3">${getIcon(type)}${content}</div>`;
+        }
+        
+        function getIcon(type) {
+            const icons = {
+                location: '<svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>',
+                website: '<svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>',
+                twitter: '<svg class="w-6 h-6 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.71v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path></svg>',
+                company: '<svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>',
+                star: '<svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 13.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.192L.646 8.374a.75.75 0 01.416-1.28l4.21-.612L7.327.668A.75.75 0 018 .25z"></path></svg>',
+                fork: '<svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M5 3.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm0 2.122a2.25 2.25 0 10-1.5 0v.878A2.25 2.25 0 005.75 8.5h1.5v2.128a2.251 2.251 0 101.5 0V8.5h1.5a2.25 2.25 0 002.25-2.25v-.878a2.25 2.25 0 10-1.5 0v.878a.75.75 0 01-.75.75h-4.5A.75.75 0 015 6.25v-.878zM10.75 4.75a.75.75 0 100-1.5.75.75 0 000 1.5z"></path></svg>'
+            };
+            return icons[type];
+        }
+
+        function createInitialMessage() {
+            return `<div class="text-center text-slate-500 dark:text-gray-500 content-enter">
+                        <svg class="w-20 h-20 mx-auto text-slate-300 dark:text-gray-700 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+                        <p class="text-xl">Ready to search</p>
+                    </div>`;
+        }
+
+        function createLoadingSpinner(message = 'Fetching profile...') {
+            return `<div class="text-center text-blue-500 dark:text-blue-400">
+                        <svg class="animate-spin h-10 w-10 text-slate-700 dark:text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        <p class="mt-4 text-lg">${message}</p>
+                    </div>`;
+        }
+
+        function createErrorMessage(message) {
+             return `<div class="text-center text-red-500 dark:text-red-400 bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-500/30 rounded-lg p-8 content-enter">
+                        <svg class="w-16 h-16 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <p class="text-xl font-semibold">${message}</p>
+                    </div>`;
+        }
+    </script>
+</body>
+</html>
